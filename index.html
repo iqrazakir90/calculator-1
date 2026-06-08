@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+        }
+        .calculator {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.08);
+            width: 300px;
+            padding: 20px;
+        }
+        .display {
+            width: 100%;
+            height: 60px;
+            border-radius: 12px;
+            border: 1px solid #d8dbe4;
+            background: #f8fafc;
+            text-align: right;
+            padding: 12px;
+            font-size: 1.6rem;
+            box-sizing: border-box;
+            margin-bottom: 16px;
+            overflow-x: auto;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        button {
+            border: none;
+            border-radius: 12px;
+            padding: 18px 0;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.15s ease;
+        }
+        button:hover {
+            transform: translateY(-1px);
+        }
+        .button-clear {
+            background: #f15b5b;
+            color: #fff;
+        }
+        .button-operator {
+            background: #4f6cff;
+            color: #fff;
+        }
+        .button-number {
+            background: #eef2ff;
+            color: #1f2937;
+        }
+        .button-equals {
+            grid-column: span 2;
+            background: #10b981;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div id="display" class="display">0</div>
+        <div class="buttons">
+            <button class="button-clear" data-action="clear">C</button>
+            <button class="button-operator" data-action="operator">/</button>
+            <button class="button-operator" data-action="operator">*</button>
+            <button class="button-operator" data-action="operator">-</button>
+
+            <button class="button-number" data-action="number">7</button>
+            <button class="button-number" data-action="number">8</button>
+            <button class="button-number" data-action="number">9</button>
+            <button class="button-operator" data-action="operator">+</button>
+
+            <button class="button-number" data-action="number">4</button>
+            <button class="button-number" data-action="number">5</button>
+            <button class="button-number" data-action="number">6</button>
+            <button class="button-number" data-action="number">1</button>
+
+            <button class="button-number" data-action="number">2</button>
+            <button class="button-number" data-action="number">3</button>
+            <button class="button-number" data-action="number">0</button>
+            <button class="button-number" data-action="number">.</button>
+
+            <button class="button-equals" data-action="equals">=</button>
+        </div>
+    </div>
+    <script>
+        const display = document.getElementById('display');
+        let currentValue = '0';
+        let previousValue = '';
+        let operator = null;
+        let shouldResetDisplay = false;
+
+        function updateDisplay() {
+            display.textContent = currentValue;
+        }
+
+        function appendNumber(number) {
+            if (shouldResetDisplay) {
+                currentValue = '0';
+                shouldResetDisplay = false;
+            }
+            if (number === '.' && currentValue.includes('.')) return;
+            currentValue = currentValue === '0' && number !== '.' ? number : currentValue + number;
+        }
+
+        function chooseOperator(nextOperator) {
+            if (operator !== null) {
+                compute();
+            }
+            previousValue = currentValue;
+            operator = nextOperator;
+            shouldResetDisplay = true;
+        }
+
+        function compute() {
+            const prev = parseFloat(previousValue);
+            const current = parseFloat(currentValue);
+            if (isNaN(prev) || isNaN(current)) return;
+            let result = 0;
+            switch (operator) {
+                case '+': result = prev + current; break;
+                case '-': result = prev - current; break;
+                case '*': result = prev * current; break;
+                case '/': result = current === 0 ? 'Error' : prev / current; break;
+                default: return;
+            }
+            currentValue = result.toString();
+            operator = null;
+            shouldResetDisplay = true;
+        }
+
+        function clearCalculator() {
+            currentValue = '0';
+            previousValue = '';
+            operator = null;
+            shouldResetDisplay = false;
+        }
+
+        document.querySelector('.buttons').addEventListener('click', event => {
+            const target = event.target;
+            if (!target.matches('button')) return;
+            const action = target.dataset.action;
+            const value = target.textContent;
+
+            if (action === 'number') {
+                appendNumber(value);
+                updateDisplay();
+            }
+            if (action === 'operator') {
+                chooseOperator(value);
+            }
+            if (action === 'equals') {
+                compute();
+                updateDisplay();
+            }
+            if (action === 'clear') {
+                clearCalculator();
+                updateDisplay();
+            }
+        });
+    </script>
+</body>
+</html>
